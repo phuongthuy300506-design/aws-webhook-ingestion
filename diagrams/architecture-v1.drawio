@@ -1,0 +1,194 @@
+<mxfile host="app.diagrams.net" modified="2026-12-10T23:06:00.000Z" agent="Antigravity AWS Architecture Generator" version="24.0.0" type="device">
+  <diagram id="webhook-ingestion-v1" name="Architecture v1">
+    <mxGraphModel dx="1600" dy="950" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="850" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title Header -->
+        <mxCell id="title-box" value="&lt;b&gt;&lt;font style=&quot;font-size: 18px;&quot;&gt;Webhook Ingestion Service with Signature Verification and Queuing (v1)&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#4A5568&quot; style=&quot;font-size: 12px;&quot;&gt;Project: webhook-ingestion | AWS Account: 3210-2832-3624 | Region: us-east-1 | IAM Role: LabRole | Group: 24110276 &amp;amp; 24110058&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;spacingLeft=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1360" height="55" as="geometry" />
+        </mxCell>
+
+        <!-- External Services (Outside AWS Cloud) -->
+        <mxCell id="ext-group" value="External Webhook Sources (Sandbox / Test)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=center;fillColor=#F7FAFC;strokeColor=#CBD5E0;strokeWidth=1.5;dashed=1;fontStyle=1;fontSize=12;fontColor=#2D3748;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="30" y="160" width="190" height="400" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ext-github" value="&lt;b&gt;GitHub Webhooks&lt;/b&gt;&lt;br&gt;(Test Repo Sandbox)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.client;sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#24292E;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="86" y="230" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ext-payment" value="&lt;b&gt;Payment Gateway&lt;/b&gt;&lt;br&gt;(Sandbox / curl)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.client;sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#2B6CB0;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="86" y="400" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <!-- AWS Cloud Container -->
+        <mxCell id="aws-cloud" value="AWS Cloud (Account ID: 3210-2832-3624)" style="sketch=0;outlineConnect=0;html=1;whiteSpace=wrap;fontSize=13;fontStyle=1;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=35;spacingTop=4;fontColor=#232F3E;dashed=0;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="260" y="90" width="1200" height="665" as="geometry" />
+        </mxCell>
+
+        <!-- AWS Region Container -->
+        <mxCell id="aws-region" value="Region: us-east-1 (N. Virginia) | Execution Role: LabRole" style="sketch=0;outlineConnect=0;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;strokeColor=#147EBA;fillColor=#F8FBFE;verticalAlign=top;align=left;spacingLeft=35;spacingTop=4;fontColor=#147EBA;dashed=1;strokeWidth=1.5;" vertex="1" parent="aws-cloud">
+          <mxGeometry x="30" y="45" width="1140" height="595" as="geometry" />
+        </mxCell>
+
+        <!-- ROW 1: Secrets Manager & DynamoDB -->
+        <mxCell id="secrets-mgr" value="&lt;b&gt;AWS Secrets Manager&lt;/b&gt;&lt;br&gt;webhook/shared-secret" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.secrets_manager;sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#DD344C;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;" vertex="1" parent="aws-region">
+          <mxGeometry x="280" y="55" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dynamodb" value="&lt;b&gt;Amazon DynamoDB&lt;/b&gt;&lt;br&gt;WebhookEvents (PK: event_id)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#3B48CC;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;" vertex="1" parent="aws-region">
+          <mxGeometry x="960" y="55" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <!-- ROW 2: API Gateway -> Lambda Ingest -> SQS -> Lambda Processor -> S3 -->
+        <mxCell id="api-gw" value="&lt;b&gt;Amazon API Gateway&lt;/b&gt;&lt;br&gt;HTTP API&lt;br&gt;POST /webhook/{source}" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;" vertex="1" parent="aws-region">
+          <mxGeometry x="60" y="235" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lambda-ingest" value="&lt;b&gt;AWS Lambda&lt;/b&gt;&lt;br&gt;webhook-ingest-fn&lt;br&gt;(Verify HMAC-SHA256)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;" vertex="1" parent="aws-region">
+          <mxGeometry x="280" y="235" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sqs-main" value="&lt;b&gt;Amazon SQS&lt;/b&gt;&lt;br&gt;webhook-events-queue&lt;br&gt;(maxReceiveCount = 3)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;" vertex="1" parent="aws-region">
+          <mxGeometry x="510" y="235" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lambda-processor" value="&lt;b&gt;AWS Lambda&lt;/b&gt;&lt;br&gt;webhook-processor-fn&lt;br&gt;(SQS Consumer)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;" vertex="1" parent="aws-region">
+          <mxGeometry x="740" y="235" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s3-bucket" value="&lt;b&gt;Amazon S3&lt;/b&gt;&lt;br&gt;webhook-ingestion-artifacts&lt;br&gt;-24110058 (Private)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#3F8624;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;" vertex="1" parent="aws-region">
+          <mxGeometry x="960" y="235" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <!-- ROW 3: Rejected 401, SQS DLQ, Lambda Replay, CloudWatch -->
+        <mxCell id="reject-box" value="&lt;b&gt;401 Unauthorized&lt;/b&gt;&lt;br&gt;Invalid Signature&lt;br&gt;(Rejected &amp;amp; Logged)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF5F5;strokeColor=#E53E3E;strokeWidth=1.5;fontColor=#9B2C2C;fontSize=11;" vertex="1" parent="aws-region">
+          <mxGeometry x="249" y="425" width="140" height="58" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sqs-dlq" value="&lt;b&gt;Amazon SQS (DLQ)&lt;/b&gt;&lt;br&gt;webhook-events-dlq&lt;br&gt;(Failed Events)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#C53030;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;" vertex="1" parent="aws-region">
+          <mxGeometry x="510" y="415" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lambda-replay" value="&lt;b&gt;AWS Lambda (Replay)&lt;/b&gt;&lt;br&gt;webhook-replay-fn&lt;br&gt;(Replay / DLQ Redrive)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;" vertex="1" parent="aws-region">
+          <mxGeometry x="740" y="415" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cloudwatch" value="&lt;b&gt;Amazon CloudWatch&lt;/b&gt;&lt;br&gt;Logs, Metrics &amp;amp; DLQ Alarms" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch;sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;" vertex="1" parent="aws-region">
+          <mxGeometry x="960" y="415" width="78" height="78" as="geometry" />
+        </mxCell>
+
+        <!-- Compliance & Governance Note Box (Top Left inside Region) -->
+        <mxCell id="notes-box" value="&lt;b&gt;Learner Lab &amp;amp; Governance&lt;/b&gt;&lt;br&gt;• Region: us-east-1 only&lt;br&gt;• IAM: LabRole (no new roles/users)&lt;br&gt;• Tags: Project=webhook-ingestion&lt;br&gt;  Owner=le-phuong-thuy&lt;br&gt;• Billing: On-Demand / Serverless" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#FFFBEB;strokeColor=#D69E2E;fontColor=#744210;fontSize=10.5;" vertex="1" parent="aws-region">
+          <mxGeometry x="25" y="48" width="210" height="115" as="geometry" />
+        </mxCell>
+
+        <!-- CONNECTORS / ARROWS (all parent="1" for clean routing) -->
+        <!-- 1. GitHub -> API Gateway -->
+        <mxCell id="e-gh-apigw" value="HTTPS POST&#xa;(X-Hub-Signature-256)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2D3748;fontSize=10;fontColor=#2D3748;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.35;entryDx=0;entryDy=0;" edge="1" parent="1" source="ext-github" target="api-gw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 2. Payment -> API Gateway -->
+        <mxCell id="e-pay-apigw" value="HTTPS POST&#xa;(X-Webhook-Signature)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#2B6CB0;fontSize=10;fontColor=#2B6CB0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.65;entryDx=0;entryDy=0;" edge="1" parent="1" source="ext-payment" target="api-gw">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 3. API Gateway -> Lambda Ingest -->
+        <mxCell id="e-apigw-ingest" value="Invoke" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#232F3E;fontSize=10.5;fontColor=#232F3E;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="api-gw" target="lambda-ingest">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 4. Lambda Ingest -> Secrets Manager -->
+        <mxCell id="e-ingest-secret" value="GetSecretValue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#DD344C;fontSize=10;fontColor=#9B2C2C;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="lambda-ingest" target="secrets-mgr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 5. Lambda Ingest -> 401 Rejected -->
+        <mxCell id="e-ingest-reject" value="Invalid HMAC" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;dashed=1;strokeColor=#E53E3E;fontSize=10;fontColor=#C53030;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="lambda-ingest" target="reject-box">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 6. Lambda Ingest -> SQS Main -->
+        <mxCell id="e-ingest-sqs" value="SendMessage&#xa;(202 Accepted)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#232F3E;fontSize=10;fontColor=#232F3E;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lambda-ingest" target="sqs-main">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 7. Lambda Ingest -> DynamoDB (PutItem QUEUED) -->
+        <mxCell id="e-ingest-ddb" value="PutItem (status=QUEUED)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#3B48CC;fontSize=10;fontColor=#3B48CC;exitX=1;exitY=0.2;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lambda-ingest" target="dynamodb">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="680" y="386" />
+              <mxPoint x="680" y="229" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 8. SQS Main -> Lambda Processor -->
+        <mxCell id="e-sqs-proc" value="Trigger / Poll" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#232F3E;fontSize=10.5;fontColor=#232F3E;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sqs-main" target="lambda-processor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 9. SQS Main -> SQS DLQ -->
+        <mxCell id="e-sqs-dlq" value="Retry &gt; 3&#xa;(Failed)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;dashed=1;strokeColor=#C53030;fontSize=10;fontColor=#C53030;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sqs-main" target="sqs-dlq">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 10. Lambda Processor -> DynamoDB -->
+        <mxCell id="e-proc-ddb" value="UpdateItem&#xa;(PROCESSED / FAILED)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=2;strokeColor=#3B48CC;fontSize=10;fontColor=#3B48CC;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="lambda-processor" target="dynamodb">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1069" y="248" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 11. Lambda Processor -> S3 -->
+        <mxCell id="e-proc-s3" value="Archive / Artifacts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;dashed=1;strokeColor=#3F8624;fontSize=10;fontColor=#276749;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lambda-processor" target="s3-bucket">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 12. SQS DLQ -> Lambda Replay -->
+        <mxCell id="e-dlq-replay" value="Redrive / Inspect" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;dashed=1;strokeColor=#ED7100;fontSize=10;fontColor=#C05621;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sqs-dlq" target="lambda-replay">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- 13. Lambda Replay -> SQS Main -->
+        <mxCell id="e-replay-sqs" value="Re-enqueue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.8;strokeColor=#ED7100;fontSize=10;fontColor=#C05621;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.8;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="lambda-replay" target="sqs-main">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1050" y="510" />
+              <mxPoint x="862" y="510" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 14. API Gateway -> Lambda Replay (Replay API) -->
+        <mxCell id="e-apigw-replay" value="POST /replay/{event_id}" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;dashed=1;strokeColor=#718096;fontSize=9.5;fontColor=#4A5568;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;" edge="1" parent="1" source="api-gw" target="lambda-replay">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="320" y="436" />
+              <mxPoint x="320" y="695" />
+              <mxPoint x="990" y="695" />
+              <mxPoint x="990" y="612" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 15. Processor & Replay -> CloudWatch -->
+        <mxCell id="e-proc-cw" value="Logs &amp; Metrics" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;dashed=1;strokeColor=#E7157B;fontSize=10;fontColor=#97266D;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.35;entryDx=0;entryDy=0;" edge="1" parent="1" source="lambda-processor" target="cloudwatch">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1089" y="510" />
+              <mxPoint x="1180" y="510" />
+              <mxPoint x="1180" y="577" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
