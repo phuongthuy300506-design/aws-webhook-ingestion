@@ -1,0 +1,49 @@
+# === Bảo mật: Credentials, Keys & Secrets (KHÔNG BAO GIỜ COMMIT) ===
+.env
+.env.*
+*.env
+*.pem
+*.ppk
+*.key
+labsuser.*
+secrets.json
+secrets.yaml
+secrets.yml
+secret.txt
+*.secret
+credentials.json
+credentials.csv
+aws_credentials*
+*accessKeys*.csv
+
+# === Python / Lambda build artifacts ===
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+*.zip
+
+# === Node.js ===
+node_modules/
+npm-debug.log*
+
+# === AWS SAM / Serverless / Terraform ===
+.aws-sam/
+samconfig.toml
+.serverless/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# === IDE & OS ===
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
