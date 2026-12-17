@@ -46,11 +46,12 @@ Toàn bộ các thành phần lõi của hệ thống Serverless đã được l
 ## 2. LIÊN KẾT GITHUB CHỨNG MINH VÀ MÃ COMMIT TUẦN 2
 
 ### 2.1. Các liên kết Commit nộp bài Tuần 2:
-> *(Lưu ý: Cập nhật 2 mã commit thật ngay sau khi 2 thành viên push phần Tuần 2 lên GitHub)*
-- **Lượt 1 — Commit của `24110276` (`tailoi1606-alt`) — Mã nguồn `src/ingest/`, `src/processor/`, `src/replay/` và `docs/week2-worklog.md`:**
-  `https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/[CẬP_NHẬT_MÃ_COMMIT_24110276]`
+- **Lượt 1 — Commit của `24110276` (`tailoi1606-alt`) — Mã nguồn `src/ingest/`, `src/processor/`, `src/replay/`, `docs/week2-worklog.md` và `docs/week2-report-portal.md`:**
+  - Mã nguồn 3 hàm Lambda (`0d6c2fa`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/0d6c2fa
+  - Nhật ký Worklog Tuần 2 (`64cb63a`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/64cb63a
+  - Báo cáo tổng hợp Tuần 2 (`eff7b26`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/eff7b26
 - **Lượt 2 — Commit của `24110058` (`phuongthuy300506-design`) — Bộ 8 ảnh minh chứng `evidence/w2/01..08.png`:**
-  `https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/[CẬP_NHẬT_MÃ_COMMIT_24110058]`
+  - 8 ảnh minh chứng Tuần 2 (`e88f709`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/e88f709
 - **Lịch sử toàn bộ commit trên nhánh `main`:**
   https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commits/main
 
@@ -74,6 +75,7 @@ Toàn bộ các thành phần lõi của hệ thống Serverless đã được l
 - **Thư mục mã nguồn Tuần 2 (`src/`):** https://github.com/phuongthuy300506-design/aws-webhook-ingestion/tree/main/src
 - **Thư mục ảnh minh chứng Tuần 2 (`evidence/w2/`):** https://github.com/phuongthuy300506-design/aws-webhook-ingestion/tree/main/evidence/w2
 - **Nhật ký làm việc Tuần 2 (`docs/week2-worklog.md`):** https://github.com/phuongthuy300506-design/aws-webhook-ingestion/blob/main/docs/week2-worklog.md
+- **Báo cáo tổng hợp Tuần 2 (`docs/week2-report-portal.md`):** https://github.com/phuongthuy300506-design/aws-webhook-ingestion/blob/main/docs/week2-report-portal.md
 
 ---
 
@@ -83,7 +85,7 @@ Toàn bộ các thành phần lõi của hệ thống Serverless đã được l
 
 | MSSV | Vai trò | Nhiệm vụ chính phụ trách trong Tuần 2 | Tổng số giờ |
 |---|---|---|---|
-| **`24110276`** *(Trưởng nhóm)* | Core Lambda Logic & Source Code | Lập trình & triển khai toàn bộ 3 hàm Lambda (`webhook-ingest-fn` verify HMAC-SHA256 & cache Secrets Manager, `webhook-processor-fn` SQS Consumer `batchItemFailures`, `webhook-replay-fn` replay `?fix=true` & `replay_count`); cấu hình SQS Trigger (`Activate trigger: Yes`); gỡ lỗi `ValidationException` biến `SECRET_ID`; tổng hợp `docs/week2-worklog.md` và commit `src/` + `docs/` (Lượt 1) | **9.5 giờ** |
+| **`24110276`** *(Trưởng nhóm)* | Core Lambda Logic & Source Code | Lập trình & triển khai toàn bộ 3 hàm Lambda (`webhook-ingest-fn` verify HMAC-SHA256 & cache Secrets Manager, `webhook-processor-fn` SQS Consumer `batchItemFailures`, `webhook-replay-fn` replay `?fix=true` & `replay_count`); cấu hình SQS Trigger (`Activate trigger: Yes`); gỡ lỗi `ValidationException` biến `SECRET_ID`; tổng hợp `docs/week2-worklog.md`, `docs/week2-report-portal.md` và commit `src/` + `docs/` (Lượt 1) | **9.5 giờ** |
 | **`24110058`** | API Gateway, End-to-End Testing & Evidence | Khởi tạo & cấu hình HTTP API Gateway (`webhook-ingestion-api` ID `aaevrfc8cd`, routes `POST /webhook/{source}` & `POST /replay/{event_id}`, Tags); chạy kịch bản kiểm thử End-to-End 4 case (`202`, `401`, `DLQ`, `Replay`) trên AWS CloudShell; đối soát dữ liệu DynamoDB `WebhookEvents` & SQS `webhook-events-dlq`; chuẩn hóa và commit 8 ảnh `evidence/w2/01..08.png` (Lượt 2) | **9.0 giờ** |
 
 ### 3.2. Chi tiết nhật ký theo ngày (Worklog Tuần 2)
@@ -94,7 +96,7 @@ Toàn bộ các thành phần lõi của hệ thống Serverless đã được l
 | 13/12 | Lập trình & triển khai `webhook-ingest-fn`: giải mã raw body/Base64, cache secret từ Secrets Manager, xác thực HMAC-SHA256 (`hmac.compare_digest`) | 3.0 | Lambda (`webhook-ingest-fn`), Secrets Manager | `src/ingest/lambda_function.py`, `evidence/w2/01-lambda-ingest.png` | Giữ nguyên raw bytes tránh sai chữ ký HMAC và chuẩn hóa header chữ thường |
 | 14/12 | Lập trình & triển khai `webhook-processor-fn` (`batchItemFailures`, giả lập lỗi DLQ), gắn SQS Trigger từ `webhook-events-queue` | 2.5 | Lambda (`webhook-processor-fn`), SQS, DynamoDB | `src/processor/lambda_function.py`, `evidence/w2/03-lambda-processor-trigger.png` | Trigger mới tạo để `Activate trigger: No` → vào *Edit* bật `Yes` và bật `Report batch item failures` |
 | 15/12 | Lập trình & triển khai `webhook-replay-fn` đọc payload từ `WebhookEvents`, ép kiểu `replay_count`, hỗ trợ `?fix=true` đẩy lại SQS | 2.0 | Lambda (`webhook-replay-fn`), DynamoDB, SQS | `src/replay/lambda_function.py`, `evidence/w2/04-lambda-replay.png` | `replay_count` kiểu `Decimal` không JSON-serialize được → ép kiểu `int` và thêm cờ `?fix=true` |
-| 16/12 | Kiểm tra Execution Role `LabRole`, Tags cho 3 Lambda, gỡ lỗi `SECRET_ID`, tổng hợp `week2-worklog.md` & đẩy `src/` + `docs/` lên GitHub | 2.0 | IAM (`LabRole`), Lambda, CloudWatch Logs, GitHub | `src/*`, `docs/week2-worklog.md` | Lỗi `500` / `ValidationException` do dư khoảng trắng ở biến `SECRET_ID` → sửa qua AWS CLI |
+| 16/12 | Kiểm tra Execution Role `LabRole`, Tags cho 3 Lambda, gỡ lỗi `SECRET_ID`, tổng hợp `week2-worklog.md`, `week2-report-portal.md` & đẩy `src/` + `docs/` lên GitHub | 2.0 | IAM (`LabRole`), Lambda, CloudWatch Logs, GitHub | `src/*`, `docs/week2-worklog.md`, `docs/week2-report-portal.md` | Lỗi `500` / `ValidationException` do dư khoảng trắng ở biến `SECRET_ID` → sửa qua AWS CLI |
 | **Tổng** | | **9.5** | | | |
 
 #### Thành viên 2: `24110058` — Tổng: `9.0 giờ`
