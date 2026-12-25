@@ -1,18 +1,71 @@
+import hmac
 import json
 import os
+import time
 from datetime import datetime, timezone
 
 import boto3
 
 dynamodb = boto3.resource("dynamodb")
 sqs_client = boto3.client("sqs")
+secrets_client = boto3.client("secretsmanager")
 
-table = dynamodb.Table(os.environ["DDB_TABLE"])
-SQS_QUEUE_URL = os.environ["SQS_QUEUE_URL"]
+table = dynamodb.Table(os.environ["DDB_TABLE"].strip())
+SQS_QUEUE_URL = os.environ["SQS_QUEUE_URL"].strip()
+SECRET_ID = os.environ.get("SECRET_ID", "").strip()
+
+SECRET_TTL_SECONDS = 300
+_cached_secret = None
+_cached_at = 0.0
+
+
+def _response(status_code: int, payload: dict) -> dict:
+    return {
+        "statusCode": status_code,
+        "headers": {"Content-Type": "application/json"},
+        "body": json.dumps(payload),
+    }
+
+
+def get_replay_token() -> str | None:
+    """Retrieve and TTL-cache the admin replay token from AWS Secrets Manager."""
+    global _cached_secret, _cached_at
+    if not SECRET_ID:
+        return None
+    now = time.monotonic()
+    if _cached_secret is None or (now - _cached_at) > SECRET_TTL_SECONDS:
+        resp = secrets_client.get_secret_value(SecretId=SECRET_ID)
+        _cached_secret = resp["SecretString"]
+        _cached_at = now
+    try:
+        data = json.loads(_cached_secret)
+        if isinstance(data, dict):
+            for key in ("replay_token", "admin_token"):
+                if data.get(key):
+                    return str(data[key])
+    except json.JSONDecodeError:
+        pass
+    return None
 
 
 def lambda_handler(event, context):
-    """Replay a stored webhook event from DynamoDB back into the SQS processing queue."""
+    """Authenticate admin token and replay a stored webhook event back into SQS."""
+    headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+    expected_token = get_replay_token()
+    if not expected_token:
+        print("[ERROR] replay_token missing in Secrets Manager or SECRET_ID unset")
+        return _response(500, {"error": "Replay token is not configured"})
+
+    provided_token = (headers.get("x-replay-token") or "").strip()
+    if not provided_token:
+        auth = (headers.get("authorization") or "").strip()
+        if auth.lower().startswith("bearer "):
+            provided_token = auth[7:].strip()
+
+    if not provided_token or not hmac.compare_digest(provided_token, expected_token):
+        print("[REJECTED] Unauthorized replay attempt")
+        return _response(401, {"error": "Unauthorized replay request"})
+
     path_params = event.get("pathParameters") or {}
     query_params = event.get("queryStringParameters") or {}
 
@@ -25,30 +78,22 @@ def lambda_handler(event, context):
 
     event_id = path_params.get("event_id") or body_data.get("event_id") or event.get("event_id")
     if not event_id:
-        return {
-            "statusCode": 400,
-            "headers": {"Content-Type": "application/json"},
-            "body": json.dumps({"error": "Missing event_id"}),
-        }
+        return _response(400, {"error": "Missing event_id"})
 
     resp = table.get_item(Key={"event_id": event_id})
     item = resp.get("Item")
     if not item:
-        return {
-            "statusCode": 404,
-            "headers": {"Content-Type": "application/json"},
-            "body": json.dumps({"error": f"Event {event_id} not found"}),
-        }
+        return _response(404, {"error": f"Event {event_id} not found"})
 
-    payload_text = item.get("payload", "{}")
-    # Optional ?fix=true query/body flag clears simulate_fail so replayed test events succeed
+    sqs_payload = item.get("payload", "{}")
+    # Only modify the re-queued copy so original webhook payload in DynamoDB stays immutable
     fix_flag = str(query_params.get("fix", "")).lower() == "true" or bool(body_data.get("fix"))
     if fix_flag:
         try:
-            p = json.loads(payload_text)
+            p = json.loads(sqs_payload)
             if isinstance(p, dict) and "simulate_fail" in p:
                 p["simulate_fail"] = False
-                payload_text = json.dumps(p)
+                sqs_payload = json.dumps(p)
         except json.JSONDecodeError:
             pass
 
@@ -57,9 +102,9 @@ def lambda_handler(event, context):
 
     table.update_item(
         Key={"event_id": event_id},
-        UpdateExpression="SET #s = :s, replay_count = :c, last_replayed_at = :t, payload = :p",
+        UpdateExpression="SET #s = :s, replay_count = :c, last_replayed_at = :t",
         ExpressionAttributeNames={"#s": "status"},
-        ExpressionAttributeValues={":s": "REQUEUED", ":c": new_count, ":t": now_iso, ":p": payload_text},
+        ExpressionAttributeValues={":s": "REQUEUED", ":c": new_count, ":t": now_iso},
     )
 
     sqs_client.send_message(
@@ -68,16 +113,13 @@ def lambda_handler(event, context):
             "event_id": event_id,
             "source": item.get("source", "github"),
             "event_type": item.get("event_type", "webhook.replay"),
-            "payload": payload_text,
+            "payload": sqs_payload,
         }),
     )
 
-    return {
-        "statusCode": 200,
-        "headers": {"Content-Type": "application/json"},
-        "body": json.dumps({
-            "message": "Event replayed to SQS",
-            "event_id": event_id,
-            "replay_count": new_count,
-        }),
-    }
+    print(f"[REPLAYED] event_id={event_id} replay_count={new_count} fix={fix_flag}")
+    return _response(200, {
+        "message": "Event replayed to SQS",
+        "event_id": event_id,
+        "replay_count": new_count,
+    })
