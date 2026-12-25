@@ -1,0 +1,281 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Serverless Webhook Ingestion Service with HMAC Verification, SQS+DLQ, Replay, and CloudWatch Alarms (AWS Learner Lab - LabRole)
+
+Parameters:
+  Prefix:
+    Type: String
+    Default: w3test
+    Description: Resource name prefix (use w3test for validation/sandbox stack without colliding with live Week 1-2 resources)
+  ProjectTag:
+    Type: String
+    Default: webhook-ingestion
+  OwnerTag:
+    Type: String
+    Default: le-phuong-thuy
+  ArtifactsBucket:
+    Type: String
+    Default: webhook-ingestion-artifacts-24110058
+  IngestS3Key:
+    Type: String
+    Default: iac/ingest.zip
+  ProcessorS3Key:
+    Type: String
+    Default: iac/processor.zip
+  ReplayS3Key:
+    Type: String
+    Default: iac/replay.zip
+
+Resources:
+  WebhookEventsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${Prefix}-WebhookEvents"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: event_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: event_id
+          KeyType: HASH
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  WebhookDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub "${Prefix}-webhook-events-dlq"
+      SqsManagedSseEnabled: true
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  WebhookQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: !Sub "${Prefix}-webhook-events-queue"
+      VisibilityTimeout: 30
+      SqsManagedSseEnabled: true
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt WebhookDLQ.Arn
+        maxReceiveCount: 3
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  WebhookSharedSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: !Sub "${Prefix} bundled HMAC secrets and replay token for Webhook Ingestion Service"
+      SecretString: '{"github_webhook_secret":"sandbox-secret","payment_webhook_secret":"sandbox-secret","replay_token":"sandbox-replay-token"}'
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  IngestFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${Prefix}-webhook-ingest-fn"
+      Runtime: python3.12
+      Handler: lambda_function.lambda_handler
+      Role: !Sub "arn:aws:iam::${AWS::AccountId}:role/LabRole"
+      Timeout: 10
+      Code:
+        S3Bucket: !Ref ArtifactsBucket
+        S3Key: !Ref IngestS3Key
+      Environment:
+        Variables:
+          SECRET_ID: !Ref WebhookSharedSecret
+          SQS_QUEUE_URL: !Ref WebhookQueue
+          DDB_TABLE: !Ref WebhookEventsTable
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  ProcessorFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${Prefix}-webhook-processor-fn"
+      Runtime: python3.12
+      Handler: lambda_function.lambda_handler
+      Role: !Sub "arn:aws:iam::${AWS::AccountId}:role/LabRole"
+      Timeout: 15
+      Code:
+        S3Bucket: !Ref ArtifactsBucket
+        S3Key: !Ref ProcessorS3Key
+      Environment:
+        Variables:
+          DDB_TABLE: !Ref WebhookEventsTable
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  ReplayFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub "${Prefix}-webhook-replay-fn"
+      Runtime: python3.12
+      Handler: lambda_function.lambda_handler
+      Role: !Sub "arn:aws:iam::${AWS::AccountId}:role/LabRole"
+      Timeout: 10
+      Code:
+        S3Bucket: !Ref ArtifactsBucket
+        S3Key: !Ref ReplayS3Key
+      Environment:
+        Variables:
+          DDB_TABLE: !Ref WebhookEventsTable
+          SQS_QUEUE_URL: !Ref WebhookQueue
+          SECRET_ID: !Ref WebhookSharedSecret
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  ProcessorSqsMapping:
+    Type: AWS::Lambda::EventSourceMapping
+    Properties:
+      EventSourceArn: !GetAtt WebhookQueue.Arn
+      FunctionName: !Ref ProcessorFunction
+      BatchSize: 1
+      Enabled: true
+      FunctionResponseTypes:
+        - ReportBatchItemFailures
+
+  WebhookHttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub "${Prefix}-webhook-ingestion-api"
+      ProtocolType: HTTP
+      Tags:
+        Project: !Ref ProjectTag
+        Owner: !Ref OwnerTag
+
+  IngestIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref WebhookHttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${IngestFunction.Arn}/invocations"
+      PayloadFormatVersion: "2.0"
+
+  ReplayIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref WebhookHttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ReplayFunction.Arn}/invocations"
+      PayloadFormatVersion: "2.0"
+
+  IngestRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref WebhookHttpApi
+      RouteKey: "POST /webhook/{source}"
+      Target: !Sub "integrations/${IngestIntegration}"
+
+  ReplayRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref WebhookHttpApi
+      RouteKey: "POST /replay/{event_id}"
+      Target: !Sub "integrations/${ReplayIntegration}"
+
+  DefaultStage:
+    Type: AWS::ApiGatewayV2::Stage
+    DependsOn:
+      - IngestRoute
+      - ReplayRoute
+    Properties:
+      ApiId: !Ref WebhookHttpApi
+      StageName: "$default"
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 5
+        ThrottlingRateLimit: 5
+      Tags:
+        Project: !Ref ProjectTag
+        Owner: !Ref OwnerTag
+
+  IngestApiPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref IngestFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WebhookHttpApi}/*/*"
+
+  ReplayApiPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ReplayFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${WebhookHttpApi}/*/*"
+
+  DlqNotEmptyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${Prefix}-webhook-dlq-not-empty"
+      AlarmDescription: Triggered when any failed webhook message reaches the DLQ
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions:
+        - Name: QueueName
+          Value: !GetAtt WebhookDLQ.QueueName
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+  ProcessorErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub "${Prefix}-webhook-processor-errors"
+      AlarmDescription: Triggered when webhook-processor-fn logs Lambda errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ProcessorFunction
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectTag
+        - Key: Owner
+          Value: !Ref OwnerTag
+
+Outputs:
+  ApiInvokeUrl:
+    Description: Invoke URL of HTTP API Gateway
+    Value: !GetAtt WebhookHttpApi.ApiEndpoint
+  DynamoDBTableName:
+    Value: !Ref WebhookEventsTable
+  QueueUrl:
+    Value: !Ref WebhookQueue
+  DlqUrl:
+    Value: !Ref WebhookDLQ
