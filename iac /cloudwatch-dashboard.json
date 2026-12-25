@@ -1,0 +1,87 @@
+{
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [ "AWS/ApiGateway", "Count", "ApiId", "aaevrfc8cd", { "label": "Total Requests" } ],
+          [ "AWS/ApiGateway", "4xx", "ApiId", "aaevrfc8cd", { "label": "4xx Errors (400/401/429)" } ],
+          [ "AWS/ApiGateway", "5xx", "ApiId", "aaevrfc8cd", { "label": "5xx Errors" } ]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "region": "us-east-1",
+        "stat": "Sum",
+        "period": 60,
+        "title": "API Gateway (webhook-ingestion-api)"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [ "AWS/SQS", "NumberOfMessagesSent", "QueueName", "webhook-events-queue", { "label": "Main Queue Sent" } ],
+          [ "AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", "webhook-events-queue", { "label": "Main Queue Visible" } ],
+          [ "AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", "webhook-events-dlq", { "label": "DLQ Visible (Errors > 3 retries)" } ]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "region": "us-east-1",
+        "stat": "Maximum",
+        "period": 60,
+        "title": "SQS Main Queue & DLQ"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [ "AWS/Lambda", "Invocations", "FunctionName", "webhook-ingest-fn" ],
+          [ "AWS/Lambda", "Errors", "FunctionName", "webhook-ingest-fn" ],
+          [ "AWS/Lambda", "Invocations", "FunctionName", "webhook-processor-fn" ],
+          [ "AWS/Lambda", "Errors", "FunctionName", "webhook-processor-fn" ],
+          [ "AWS/Lambda", "Invocations", "FunctionName", "webhook-replay-fn" ],
+          [ "AWS/Lambda", "Errors", "FunctionName", "webhook-replay-fn" ]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "region": "us-east-1",
+        "stat": "Sum",
+        "period": 60,
+        "title": "Lambda Invocations & Errors"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [ "AWS/Lambda", "Duration", "FunctionName", "webhook-ingest-fn" ],
+          [ "AWS/Lambda", "Duration", "FunctionName", "webhook-processor-fn" ],
+          [ "AWS/Lambda", "Duration", "FunctionName", "webhook-replay-fn" ]
+        ],
+        "view": "timeSeries",
+        "stacked": false,
+        "region": "us-east-1",
+        "stat": "Average",
+        "period": 60,
+        "title": "Lambda Duration (ms)"
+      }
+    }
+  ]
+}
