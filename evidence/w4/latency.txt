@@ -1,0 +1,3 @@
+sent=20 accepted=20 processed=20
+response    n=20 min=60 median=90 p95=142 max=699 (ms)
+processing  n=20 min=21 median=44 p95=109 max=461 (ms)

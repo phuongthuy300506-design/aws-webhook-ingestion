@@ -1,0 +1,15 @@
+Mon Dec 28 08:50:55 AM UTC 2026
+321028323624
+[TEST 1a] Valid GitHub webhook -> 202 {"message": "Webhook accepted", "event_id": "48501d1a-798e-41aa-8d1b-a83379bd05bc"}
+[TEST 1b] Sandbox Payment      -> 202 {"message": "Webhook accepted", "event_id": "9eae3005-02ca-4fc6-9c51-ff22bc6c6664"}
+[TEST 2]  Duplicate delivery   -> 200 {"message": "Duplicate event ignored", "event_id": "48501d1a-798e-41aa-8d1b-a83379bd05bc", "duplicate": true}
+[TEST 3]  Invalid signature    -> 401 {"error": "Invalid signature"}
+[TEST 4a] Unsupported source   -> 400 {"error": "Unsupported webhook source: unknown"}
+[TEST 4b] Malformed JSON       -> 400 {"error": "Invalid JSON payload"}
+[TEST 5]  Replay no token      -> 401 {"error": "Unauthorized replay request"}
+[TEST 6]  Throttling burst 25  -> status counts: {401: 12, 429: 13}
+[TEST 7a] Trigger DLQ event    -> 202 {"message": "Webhook accepted", "event_id": "e5f5625f-245c-40e3-bd0a-2e77ebf1a3f9"}
+Waiting 75s for 3 SQS retries -> DLQ & CloudWatch Alarm...
+[TEST 7b] DynamoDB after DLQ   -> status=FAILED error=Simulated processing failure for DLQ test
+[TEST 7c] Authorized Replay    -> 200 {"message": "Event replayed to SQS", "event_id": "e5f5625f-245c-40e3-bd0a-2e77ebf1a3f9", "replay_count": 1}
+[TEST 7d] DynamoDB replayed    -> status=PROCESSED replay_count=1

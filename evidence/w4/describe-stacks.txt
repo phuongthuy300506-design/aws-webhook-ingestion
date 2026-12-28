@@ -1,0 +1,23 @@
+{
+    "StackName": "w3test-webhook-stack",
+    "Status": "CREATE_COMPLETE",
+    "Outputs": [
+        {
+            "OutputKey": "ApiInvokeUrl",
+            "OutputValue": "https://lwcsffit6j.execute-api.us-east-1.amazonaws.com",
+            "Description": "Invoke URL of HTTP API Gateway"
+        },
+        {
+            "OutputKey": "DlqUrl",
+            "OutputValue": "https://sqs.us-east-1.amazonaws.com/321028323624/w3test-webhook-events-dlq"
+        },
+        {
+            "OutputKey": "DynamoDBTableName",
+            "OutputValue": "w3test-WebhookEvents"
+        },
+        {
+            "OutputKey": "QueueUrl",
+            "OutputValue": "https://sqs.us-east-1.amazonaws.com/321028323624/w3test-webhook-events-queue"
+        }
+    ]
+}
