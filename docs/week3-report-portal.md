@@ -36,12 +36,79 @@ Bám sát đề cương Tuần 3 (*integration, security, monitoring (CloudWatch
 
 ### 2.1. Kết quả chạy script kiểm thử tổng hợp (`tests/test_week3_security.py`) trên CloudShell
 ```text
-[DÁN NGUYÊN VĂN CÁC DÒNG [TEST 1a] ĐẾN [TEST 7d] ĐÃ COPY TỪ CLOUDSHELL VÀO ĐÂY]
+aws-webhook-ingestion $ python3 tests/test_week3_security.py
+[TEST 1a] Valid GitHub webhook -> 202 {"message": "Webhook accepted", "event_id": "f22cbb99-2f91-4ad7-bfb0-024a7cbe9c41"}
+[TEST 1b] Sandbox Payment      -> 202 {"message": "Webhook accepted", "event_id": "27cd2f9f-101e-43ed-a883-afafb8d0fefd"}
+[TEST 2]  Duplicate delivery   -> 200 {"message": "Duplicate event ignored", "event_id": "f22cbb99-2f91-4ad7-bfb0-024a7cbe9c41", "duplicate": true}
+[TEST 3]  Invalid signature    -> 401 {"error": "Invalid signature"}
+[TEST 4a] Unsupported source   -> 400 {"error": "Unsupported webhook source: unknown"}
+[TEST 4b] Malformed JSON       -> 400 {"error": "Invalid JSON payload"}
+[TEST 5]  Replay no token      -> 401 {"error": "Unauthorized replay request"}
+[TEST 6]  Throttling burst 25  -> status counts: {401: 11, 429: 14}
+[TEST 7a] Trigger DLQ event    -> 202 {"message": "Webhook accepted", "event_id": "a18904da-b46b-421d-9307-c6da0f9b719f"}
+Waiting 75s for 3 SQS retries -> DLQ & CloudWatch Alarm...
+[TEST 7b] DynamoDB after DLQ   -> status=FAILED error=Simulated processing failure for DLQ test
+[TEST 7c] Authorized Replay    -> 200 {"message": "Event replayed to SQS", "event_id": "a18904da-b46b-421d-9307-c6da0f9b719f", "replay_count": 1}
+[TEST 7d] DynamoDB replayed    -> status=PROCESSED replay_count=1
 ```
 
 ### 2.2. Nguyên văn CloudWatch Logs (`webhook-ingest-fn` & `webhook-processor-fn`)
 ```text
-[DÁN NGUYÊN VĂN OUTPUT MỤC 1. INGEST LOGS VÀ 2. PROCESSOR LOGS ĐÃ COPY TỪ CLOUDSHELL VÀO ĐÂY]
+=== webhook-ingest-fn ===
+[ACCEPTED] event_id=a86e00ae-000f-11f2-9cc8-191a2fbc0eb8 source=github event_type=ping
+[ACCEPTED] event_id=18c1fff4-0010-11f2-86a9-866c560236dc source=github event_type=push
+[ACCEPTED] event_id=2ef3bd2c-ba0d-44ce-81c2-dcf726990d32 source=github event_type=push
+[ACCEPTED] event_id=fadec60f-7eb9-41ae-85ac-6864b9f19af7 source=payment event_type=payment.succeeded
+[DUPLICATE] event_id=2ef3bd2c-ba0d-44ce-81c2-dcf726990d32 source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Unsupported source=unknown
+[INVALID] Malformed JSON payload for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[ACCEPTED] event_id=ccf1135a-ad1b-4d81-8893-5ec0ef844a84 source=github event_type=order.failed
+[ACCEPTED] event_id=f22cbb99-2f91-4ad7-bfb0-024a7cbe9c41 source=github event_type=push
+[ACCEPTED] event_id=27cd2f9f-101e-43ed-a883-afafb8d0fefd source=payment event_type=payment.succeeded
+[DUPLICATE] event_id=f22cbb99-2f91-4ad7-bfb0-024a7cbe9c41 source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Unsupported source=unknown
+[INVALID] Malformed JSON payload for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[ACCEPTED] event_id=a18904da-b46b-421d-9307-c6da0f9b719f source=github event_type=order.failed
+=== webhook-processor-fn ===
+[PROCESSED] event_id=fadec60f-7eb9-41ae-85ac-6864b9f19af7
+[PROCESSED] event_id=ccf1135a-ad1b-4d81-8893-5ec0ef844a84
+[PROCESSED] event_id=18c1fff4-0010-11f2-86a9-866c560236dc
+[PROCESSED] event_id=a86e00ae-000f-11f2-9cc8-191a2fbc0eb8
+[PROCESSED] event_id=2ef3bd2c-ba0d-44ce-81c2-dcf726990d32
+[FAILED] msg_id=246e3211-7571-4496-af3f-5cdc48fc67ad event_id=ccf1135a-ad1b-4d81-8893-5ec0ef844a84 err=Simulated processing failure for DLQ test
+[FAILED] msg_id=246e3211-7571-4496-af3f-5cdc48fc67ad event_id=ccf1135a-ad1b-4d81-8893-5ec0ef844a84 err=Simulated processing failure for DLQ test
+[FAILED] msg_id=246e3211-7571-4496-af3f-5cdc48fc67ad event_id=ccf1135a-ad1b-4d81-8893-5ec0ef844a84 err=Simulated processing failure for DLQ test
+[PROCESSED] event_id=f22cbb99-2f91-4ad7-bfb0-024a7cbe9c41
+[PROCESSED] event_id=27cd2f9f-101e-43ed-a883-afafb8d0fefd
+[FAILED] msg_id=83c49f1c-eb94-48c7-b595-f54493345dff event_id=a18904da-b46b-421d-9307-c6da0f9b719f err=Simulated processing failure for DLQ test
+[FAILED] msg_id=83c49f1c-eb94-48c7-b595-f54493345dff event_id=a18904da-b46b-421d-9307-c6da0f9b719f err=Simulated processing failure for DLQ test
+[FAILED] msg_id=83c49f1c-eb94-48c7-b595-f54493345dff event_id=a18904da-b46b-421d-9307-c6da0f9b719f err=Simulated processing failure for DLQ test
+[PROCESSED] event_id=a18904da-b46b-421d-9307-c6da0f9b719f
 ```
 
 ### 2.3. Nguyên văn trạng thái CloudWatch Alarms (`describe-alarms`)
@@ -88,7 +155,30 @@ Bám sát đề cương Tuần 3 (*integration, security, monitoring (CloudWatch
 ```
 
 ```text
-[DÁN NGUYÊN VĂN JSON OUTPUT CỦA aws cloudformation describe-stacks --stack-name w3test-webhook-stack VÀO ĐÂY]
+aws-webhook-ingestion $ aws cloudformation describe-stacks --region us-east-1 --stack-name w3test-webhook-stack --query "Stacks[0].{StackName:StackName, Status:StackStatus, Outputs:Outputs}" --output json
+{
+    "StackName": "w3test-webhook-stack",
+    "Status": "CREATE_COMPLETE",
+    "Outputs": [
+        {
+            "OutputKey": "ApiInvokeUrl",
+            "OutputValue": "https://g1mfvezclc.execute-api.us-east-1.amazonaws.com",
+            "Description": "Invoke URL of HTTP API Gateway"
+        },
+        {
+            "OutputKey": "DlqUrl",
+            "OutputValue": "https://sqs.us-east-1.amazonaws.com/321028323624/w3test-webhook-events-dlq"
+        },
+        {
+            "OutputKey": "DynamoDBTableName",
+            "OutputValue": "w3test-WebhookEvents"
+        },
+        {
+            "OutputKey": "QueueUrl",
+            "OutputValue": "https://sqs.us-east-1.amazonaws.com/321028323624/w3test-webhook-events-queue"
+        }
+    ]
+}
 ```
 
 ---
@@ -96,16 +186,17 @@ Bám sát đề cương Tuần 3 (*integration, security, monitoring (CloudWatch
 ## 3. LIÊN KẾT GITHUB CHỨNG MINH VÀ MÃ COMMIT TUẦN 3
 
 ### 3.1. Các liên kết Commit nộp bài Tuần 3:
-- **Các commit của `24110276` (`tailoi1606-alt`) — Vá bảo mật Lambda, Script Test, IaC (`iac/`), ảnh CLI/GitHub & Tài liệu:**
+- **Các commit của `24110276` (`tailoi1606-alt`) — Vá bảo mật Lambda, Script Test, IaC (`iac/`):**
   - Cập nhật `src/ingest/lambda_function.py` (`0a19fcc`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/0a19fcc
   - Cập nhật `src/replay/lambda_function.py` (`f0cb9a5`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/f0cb9a5
   - Thêm script kiểm thử `tests/test_week3_security.py` (`0cfa749`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/0cfa749
   - Thêm template IaC `iac/template.yaml` (`a31b07b`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/a31b07b
   - Thêm cấu hình `iac/cloudwatch-dashboard.json` (`485d5fa`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/485d5fa
-  - 4 ảnh minh chứng CLI/GitHub/IaC (`[ĐIỀN_MÃ_COMMIT_4_ẢNH]`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/[ĐIỀN_MÃ_COMMIT_4_ẢNH]
-  - Báo cáo, Worklog Tuần 3 & cập nhật `README.md` (`[ĐIỀN_MÃ_COMMIT_DOCS]`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/[ĐIỀN_MÃ_COMMIT_DOCS]
-- **Commit của `24110058` (`phuongthuy300506-design`) — Bộ ảnh AWS Console `evidence/w3/`:**
-  - Ảnh minh chứng AWS Console Tuần 3 (`42356bf`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/42356bf
+- **Các commit của `24110058` (`phuongthuy300506-design`) — 8 ảnh `evidence/w3/` & Tài liệu:**
+  - 8 ảnh minh chứng Tuần 3 `evidence/w3/01..08.png` (`42356bf`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/42356bf
+  - Báo cáo Tuần 3 `docs/week3-report-portal.md` (`7c177e1`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/7c177e1
+  - Worklog Tuần 3 `docs/week3-worklog.md` (`12a72db`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/12a72db
+  - Cập nhật `README.md` (`57c1d2c`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/57c1d2c
 - **Lịch sử toàn bộ commit trên nhánh `main`:**
   https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commits/main
 
