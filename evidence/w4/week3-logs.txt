@@ -1,0 +1,55 @@
+=== webhook-ingest-fn ===
+[ACCEPTED] event_id=a86e00ae-000f-11f2-9cc8-191a2fbc0eb8 source=github event_type=ping
+[ACCEPTED] event_id=18c1fff4-0010-11f2-86a9-866c560236dc source=github event_type=push
+[ACCEPTED] event_id=2ef3bd2c-ba0d-44ce-81c2-dcf726990d32 source=github event_type=push
+[ACCEPTED] event_id=fadec60f-7eb9-41ae-85ac-6864b9f19af7 source=payment event_type=payment.succeeded
+[DUPLICATE] event_id=2ef3bd2c-ba0d-44ce-81c2-dcf726990d32 source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Unsupported source=unknown
+[INVALID] Malformed JSON payload for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[ACCEPTED] event_id=ccf1135a-ad1b-4d81-8893-5ec0ef844a84 source=github event_type=order.failed
+[ACCEPTED] event_id=f22cbb99-2f91-4ad7-bfb0-024a7cbe9c41 source=github event_type=push
+[ACCEPTED] event_id=27cd2f9f-101e-43ed-a883-afafb8d0fefd source=payment event_type=payment.succeeded
+[DUPLICATE] event_id=f22cbb99-2f91-4ad7-bfb0-024a7cbe9c41 source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Unsupported source=unknown
+[INVALID] Malformed JSON payload for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[REJECTED] Invalid signature for source=github
+[ACCEPTED] event_id=a18904da-b46b-421d-9307-c6da0f9b719f source=github event_type=order.failed
+=== webhook-processor-fn ===
+[PROCESSED] event_id=fadec60f-7eb9-41ae-85ac-6864b9f19af7
+[PROCESSED] event_id=ccf1135a-ad1b-4d81-8893-5ec0ef844a84
+[PROCESSED] event_id=18c1fff4-0010-11f2-86a9-866c560236dc
+[PROCESSED] event_id=a86e00ae-000f-11f2-9cc8-191a2fbc0eb8
+[PROCESSED] event_id=2ef3bd2c-ba0d-44ce-81c2-dcf726990d32
+[FAILED] msg_id=246e3211-7571-4496-af3f-5cdc48fc67ad event_id=ccf1135a-ad1b-4d81-8893-5ec0ef844a84 err=Simulated processing failure for DLQ test
+[FAILED] msg_id=246e3211-7571-4496-af3f-5cdc48fc67ad event_id=ccf1135a-ad1b-4d81-8893-5ec0ef844a84 err=Simulated processing failure for DLQ test
+[FAILED] msg_id=246e3211-7571-4496-af3f-5cdc48fc67ad event_id=ccf1135a-ad1b-4d81-8893-5ec0ef844a84 err=Simulated processing failure for DLQ test
+[PROCESSED] event_id=f22cbb99-2f91-4ad7-bfb0-024a7cbe9c41
+[PROCESSED] event_id=27cd2f9f-101e-43ed-a883-afafb8d0fefd
+[FAILED] msg_id=83c49f1c-eb94-48c7-b595-f54493345dff event_id=a18904da-b46b-421d-9307-c6da0f9b719f err=Simulated processing failure for DLQ test
+[FAILED] msg_id=83c49f1c-eb94-48c7-b595-f54493345dff event_id=a18904da-b46b-421d-9307-c6da0f9b719f err=Simulated processing failure for DLQ test
+[FAILED] msg_id=83c49f1c-eb94-48c7-b595-f54493345dff event_id=a18904da-b46b-421d-9307-c6da0f9b719f err=Simulated processing failure for DLQ test
+[PROCESSED] event_id=a18904da-b46b-421d-9307-c6da0f9b719f
