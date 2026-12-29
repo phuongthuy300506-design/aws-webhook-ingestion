@@ -1,0 +1,154 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="webhook-ingestion-v2" name="Architecture v2">
+    <mxGraphModel dx="1600" dy="950" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1760" pageHeight="900" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value='&lt;b style="font-size:22px"&gt;Webhook Ingestion Service with Signature Verification and Queuing (v2)&lt;/b&gt;&lt;br&gt;&lt;font color="#4A5568" style="font-size:13px"&gt;Tags: Project=webhook-ingestion, Owner=le-phuong-thuy | Group: 24110276 &amp;amp; 24110058&lt;/font&gt;' style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;" vertex="1" parent="1">
+          <mxGeometry x="20" y="8" width="1300" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="cloud" value="AWS Cloud (Account ID: 3210-2832-3624)" style="sketch=0;outlineConnect=0;html=1;whiteSpace=wrap;fontStyle=1;verticalAlign=top;align=left;spacingLeft=35;spacingTop=4;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud;strokeColor=#232F3E;fillColor=none;fontColor=#232F3E;strokeWidth=2;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="250" y="72" width="1490" height="812" as="geometry" />
+        </mxCell>
+        <mxCell id="region" value="Region: us-east-1 (N. Virginia) | Lambda execution role: LabRole" style="sketch=0;outlineConnect=0;html=1;whiteSpace=wrap;fontStyle=1;verticalAlign=top;align=left;spacingLeft=35;spacingTop=4;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_region;strokeColor=#147EBA;fillColor=#F8FBFE;fontColor=#147EBA;dashed=1;strokeWidth=1.5;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="265" y="104" width="1460" height="766" as="geometry" />
+        </mxCell>
+        <mxCell id="ext" value="External sources&lt;br&gt;(sandbox / test only)" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#F7FAFC;strokeColor=#A0AEC0;dashed=1;fontStyle=1;fontSize=13;fontColor=#2D3748;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="10" y="270" width="215" height="400" as="geometry" />
+        </mxCell>
+        <mxCell id="iac" value="Infrastructure as Code" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#FDF2F8;strokeColor=#D53F8C;dashed=1;fontStyle=1;fontSize=13;fontColor=#97266D;spacingTop=2;" vertex="1" parent="1">
+          <mxGeometry x="1495" y="130" width="220" height="440" as="geometry" />
+        </mxCell>
+        <mxCell id="github" value='&lt;b style="font-size:13px"&gt;GitHub webhook&lt;/b&gt;&lt;br&gt;Test repo (real push)&lt;br&gt;X-Hub-Signature-256' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#24292E;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="22" y="325" width="190" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="github-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.client;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#24292E;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="93.0" y="335" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="payment" value='&lt;b style="font-size:13px"&gt;Payment gateway&lt;/b&gt;&lt;br&gt;Simulated by test script&lt;br&gt;X-Webhook-Signature' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2B6CB0;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="22" y="500" width="190" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="payment-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.client;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#2B6CB0;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="93.0" y="510" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="resp" value='&lt;b style="font-size:13px"&gt;API responses&lt;/b&gt;&lt;br&gt;202 accepted (queued)&lt;br&gt;200 duplicate ignored / replay sent&lt;br&gt;400 bad source / payload&lt;br&gt;401 bad signature / token&lt;br&gt;404 replay: event not found&lt;br&gt;429 throttled' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;align=left;spacingLeft=6;fillColor=#FFFBEB;strokeColor=#D69E2E;fontSize=12;fontColor=#744210;" vertex="1" parent="1">
+          <mxGeometry x="290" y="150" width="190" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="api" value='&lt;b style="font-size:13px"&gt;Amazon API Gateway&lt;/b&gt;&lt;br&gt;webhook-ingestion-api&lt;br&gt;POST /webhook/{source}&lt;br&gt;Throttling: 5 req/s, burst 5' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E7157B;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="290" y="395" width="190" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="api-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#E7157B;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="361.0" y="405" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ingest" value='&lt;b style="font-size:13px"&gt;AWS Lambda&lt;/b&gt;&lt;br&gt;webhook-ingest-fn&lt;br&gt;Verify HMAC-SHA256&lt;br&gt;Dedupe event_id, max 256 KB' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#ED7100;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="590" y="395" width="190" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="ingest-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#ED7100;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="661.0" y="405" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="secrets" value='&lt;b style="font-size:13px"&gt;AWS Secrets Manager&lt;/b&gt;&lt;br&gt;webhook/shared-secret&lt;br&gt;HMAC keys + replay token' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#DD344C;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="590" y="150" width="190" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="secrets-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.secrets_manager;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#DD344C;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="661.0" y="160" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="sqs" value='&lt;b style="font-size:13px"&gt;Amazon SQS&lt;/b&gt;&lt;br&gt;webhook-events-queue&lt;br&gt;maxReceiveCount = 3&lt;br&gt;Standard queue' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E7157B;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="900" y="395" width="190" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="sqs-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#E7157B;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="971.0" y="405" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="proc" value='&lt;b style="font-size:13px"&gt;AWS Lambda&lt;/b&gt;&lt;br&gt;webhook-processor-fn&lt;br&gt;SQS consumer&lt;br&gt;Reports batch item failures' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#ED7100;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="395" width="190" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="proc-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#ED7100;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1291.0" y="405" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ddb" value='&lt;b style="font-size:13px"&gt;Amazon DynamoDB&lt;/b&gt;&lt;br&gt;WebhookEvents&lt;br&gt;PK: event_id, On-demand' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B48CC;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1220" y="150" width="190" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="ddb-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#3B48CC;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1291.0" y="160" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="replay" value='&lt;b style="font-size:13px"&gt;AWS Lambda&lt;/b&gt;&lt;br&gt;webhook-replay-fn&lt;br&gt;Check X-Replay-Token&lt;br&gt;Replay from DynamoDB' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#ED7100;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="590" y="650" width="190" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="replay-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#ED7100;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="661.0" y="660" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="dlq" value='&lt;b style="font-size:13px"&gt;Amazon SQS (DLQ)&lt;/b&gt;&lt;br&gt;webhook-events-dlq&lt;br&gt;Keeps failed messages' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C53030;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="900" y="650" width="190" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="dlq-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#C53030;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="971.0" y="660" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="cw" value='&lt;b style="font-size:13px"&gt;Amazon CloudWatch&lt;/b&gt;&lt;br&gt;Dashboard: API, SQS, Lambda&lt;br&gt;2 alarms&lt;br&gt;Logs of 3 Lambdas (14 days)' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#E7157B;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1510" y="650" width="190" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="cw-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#E7157B;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1581.0" y="660" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value='&lt;b style="font-size:13px"&gt;Amazon S3&lt;/b&gt;&lt;br&gt;webhook-ingestion-&lt;br&gt;artifacts-24110058' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3F8624;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1510" y="160" width="190" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#3F8624;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1581.0" y="170" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="cfn" value='&lt;b style="font-size:13px"&gt;AWS CloudFormation&lt;/b&gt;&lt;br&gt;iac/template.yaml&lt;br&gt;Test stack: w3test-&lt;br&gt;webhook-stack' style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D53F8C;strokeWidth=1.5;verticalAlign=top;align=center;spacingTop=58;fontSize=12;fontColor=#232F3E;" vertex="1" parent="1">
+          <mxGeometry x="1510" y="400" width="190" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="cfn-icon" value="" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudformation;sketch=0;outlineConnect=0;html=1;aspect=fixed;fillColor=#D53F8C;strokeColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1581.0" y="410" width="48" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#232F3E;fontColor=#232F3E;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.35;entryDx=0;entryDy=0;" edge="1" parent="1" source="github" target="api">
+          <mxGeometry x="0" relative="1" as="geometry"><Array as="points"><mxPoint x="238" y="395" /><mxPoint x="238" y="447.5" /></Array><mxPoint x="0" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#2B6CB0;fontColor=#2B6CB0;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;" edge="1" parent="1" source="payment" target="api">
+          <mxGeometry x="0" relative="1" as="geometry"><Array as="points"><mxPoint x="238" y="570" /><mxPoint x="238" y="500" /></Array><mxPoint x="0" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e3" value="Invoke" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#232F3E;fontColor=#232F3E;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="api" target="ingest">
+          <mxGeometry x="-0.45" relative="1" as="geometry"><mxPoint x="0" y="-11" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="GetSecretValue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#C53030;fontColor=#C53030;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="ingest" target="secrets">
+          <mxGeometry x="0" relative="1" as="geometry"><mxPoint x="0" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="PutItem (status = QUEUED)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#3B48CC;fontColor=#3B48CC;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=1;exitY=0.2;exitDx=0;exitDy=0;entryX=0;entryY=0.35;entryDx=0;entryDy=0;" edge="1" parent="1" source="ingest" target="ddb">
+          <mxGeometry x="0.25" relative="1" as="geometry"><Array as="points"><mxPoint x="840" y="425" /><mxPoint x="840" y="195.5" /></Array><mxPoint x="0" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="SendMessage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#232F3E;fontColor=#232F3E;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="ingest" target="sqs">
+          <mxGeometry x="0" relative="1" as="geometry"><mxPoint x="0" y="-11" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="Trigger" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#232F3E;fontColor=#232F3E;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sqs" target="proc">
+          <mxGeometry x="-0.5" relative="1" as="geometry"><mxPoint x="0" y="-11" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="UpdateItem&lt;br&gt;(PROCESSED / FAILED)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#3B48CC;fontColor=#3B48CC;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="proc" target="ddb">
+          <mxGeometry x="0" relative="1" as="geometry"><mxPoint x="0" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="After 3 failed&lt;br&gt;receives" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#C53030;fontColor=#C53030;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="sqs" target="dlq">
+          <mxGeometry x="0" relative="1" as="geometry"><mxPoint x="0" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e10" value="POST /replay/{event_id}" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#C05621;fontColor=#C05621;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="api" target="replay">
+          <mxGeometry x="0.47" relative="1" as="geometry"><Array as="points"><mxPoint x="385" y="762.5" /></Array><mxPoint x="0" y="-11" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="GetSecretValue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#C53030;fontColor=#C53030;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=0;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="replay" target="secrets">
+          <mxGeometry x="-0.57" relative="1" as="geometry"><Array as="points"><mxPoint x="545" y="687.5" /><mxPoint x="545" y="215" /></Array><mxPoint x="0" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="Re-queue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#C05621;fontColor=#C05621;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;" edge="1" parent="1" source="replay" target="sqs">
+          <mxGeometry x="0.0" relative="1" as="geometry"><Array as="points"><mxPoint x="840" y="687.5" /><mxPoint x="840" y="515" /></Array><mxPoint x="0" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="GetItem / UpdateItem&lt;br&gt;(REQUEUED)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#3B48CC;fontColor=#3B48CC;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;startArrow=classic;" edge="1" parent="1" source="replay" target="ddb">
+          <mxGeometry x="-0.35" relative="1" as="geometry"><Array as="points"><mxPoint x="685" y="835" /><mxPoint x="1155" y="835" /><mxPoint x="1155" y="247.5" /></Array><mxPoint x="0" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="Alarm: webhook-dlq-not-empty" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#97266D;fontColor=#97266D;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=1;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="dlq" target="cw">
+          <mxGeometry x="0.12" relative="1" as="geometry"><mxPoint x="0" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e15" value="Alarm:&lt;br&gt;webhook-lambda-errors" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#97266D;fontColor=#97266D;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=1;exitX=1;exitY=0.7;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" edge="1" parent="1" source="proc" target="cw">
+          <mxGeometry x="0.05" relative="1" as="geometry"><Array as="points"><mxPoint x="1452" y="500" /><mxPoint x="1452" y="687.5" /></Array><mxPoint x="0" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="e16" value="Lambda code (.zip)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#276749;fontColor=#276749;fontSize=12;fontStyle=1;labelBackgroundColor=#F8FBFE;jumpStyle=arc;jumpSize=10;endArrow=classic;dashed=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="s3" target="cfn">
+          <mxGeometry x="0" relative="1" as="geometry"><mxPoint x="0" y="0" as="offset" /></mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
