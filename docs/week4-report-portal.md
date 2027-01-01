@@ -6,6 +6,7 @@
 - **Nhóm thực hiện:** `24110276` (Trưởng nhóm) – `24110058`
 - **AWS Account ID:** `3210-2832-3624` | **Region:** `us-east-1`
 - **Video demo (≤ 10 phút):** https://drive.google.com/drive/folders/1pB_HYkf9x-QacONQZv7RXADVciyaUEed?usp=sharing
+- **Báo cáo cuối kì (Word, cùng thư mục Drive):** [`Bao_cao_AWS_Webhook_Ingestion_cuoi_ki.docx`](https://drive.google.com/drive/folders/1pB_HYkf9x-QacONQZv7RXADVciyaUEed?usp=sharing)
 
 ---
 
@@ -263,7 +264,8 @@ processing  n=20 min=21 median=44 p95=109 max=461 (ms)
   - Output `final-test.txt`, `latency.txt`, `describe-stacks.txt` (`821e601`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/821e601
   - Script đo độ trễ `tests/measure_latency.py` (`2725d76`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/2725d76
   - Sơ đồ kiến trúc v2 (`abb1f0c`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/abb1f0c
-  - Báo cáo cuối kì (lịch sử commit của file): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commits/main/docs/week4-report-portal.md
+  - Báo cáo cuối kì bản Word: [`Bao_cao_AWS_Webhook_Ingestion_cuoi_ki.docx`](https://drive.google.com/drive/folders/1pB_HYkf9x-QacONQZv7RXADVciyaUEed?usp=sharing)
+  - Báo cáo tổng kết Tuần 4 (lịch sử commit của file): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commits/main/docs/week4-report-portal.md
 - **Commit của `24110058` (`phuongthuy300506-design`):**
   - Sửa báo cáo Tuần 3 (`beae3eb`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/beae3eb
   - Ảnh giám sát, tối ưu và chi phí `04a, 04b, 05, 06` (`81a3917`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/81a3917
