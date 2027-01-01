@@ -32,6 +32,11 @@
 | 28/12 16:51 | [`2725d76`](https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/2725d76) | `24110276` | Script đo độ trễ `tests/measure_latency.py` |
 | 29/12 20:39 | [`abb1f0c`](https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/abb1f0c) | `24110276` | Sơ đồ kiến trúc v2 (`.drawio`, `.png`) |
 | 01/01 10:54 | [`1d2e2a0`](https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/1d2e2a0) | `24110058` | Ảnh `07-cleanup`, `08-get-resources-empty`, `09-final-cost-after-cleanup` và `get-resources-empty.txt` |
+| 01/01 11:35 | [`514724f`](https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/514724f) | `24110058` | Worklog Tuần 4 |
+| 01/01 11:36 | [`dc61143`](https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/dc61143) | `24110276` | Báo cáo tổng kết Tuần 4 |
+| 01/01 12:05 | [`39cc89a`](https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/39cc89a) | `24110058` | Cập nhật README |
+| 01/01 12:11 | [`dff3930`](https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/dff3930) | `24110058` | Bổ sung `docs/week1-report-portal.md` |
+| 01/01 12:17 | [`6540a64`](https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/6540a64) | `24110058` | Ảnh bổ sung cho báo cáo cuối kì `10` – `15` |
 
 ### Xử lý góp ý Tuần 3 của GVHD
 
