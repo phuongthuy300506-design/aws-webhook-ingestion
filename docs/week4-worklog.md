@@ -103,3 +103,7 @@
 |---|---|---|---|
 | Câu lệnh CLI cho kiểm thử, tối ưu chi phí, dọn dẹp; script `tests/measure_latency.py` | Claude (Claude Code) | Hướng dẫn từng bước Tuần 4, viết script đo độ trễ | Nhóm tự chạy trên CloudShell, đối chiếu kết quả với DynamoDB và CloudWatch trên Console |
 | Sơ đồ `architecture-v2` | Claude (Claude Code) | Vẽ lại từ v1 theo code và cấu hình hiện tại | Chạy lệnh trên CloudShell để so route, throttling, trigger, DLQ, alarm, dashboard thật với sơ đồ |
+| Rà soát mã và minh chứng; báo cáo cuối kì (Word) và các sơ đồ trình tự, lưu đồ, trạng thái, mở rộng | Claude | Rà soát repo, soạn và chỉnh sửa báo cáo, vẽ sơ đồ, tra cứu tài liệu và đơn giá | Đối chiếu với AWS Console và tệp kết quả gốc |
+| Worklog, báo cáo tổng kết Tuần 4, `README.md` | Claude (Claude Code) | Soạn bản nháp theo mẫu các tuần trước, kiểm tra link, commit và số liệu | Nhóm cung cấp phân công, số giờ và kết quả chạy thật; đối chiếu với lịch sử commit và `evidence/w4` |
+| Kịch bản và chỉnh sửa video demo | Claude (Claude Code) | Soạn kịch bản; cắt khoảng lặng, ghép hai phần, tăng âm lượng, che email | Nhóm tự thao tác trên AWS, tự thuyết minh và quay màn hình |
+| Xử lý lỗi trên AWS | Gemini | Hỏi cách xử lý lỗi trên AWS | Chạy lại trên AWS và kiểm tra kết quả |
