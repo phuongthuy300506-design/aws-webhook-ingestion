@@ -271,6 +271,7 @@ processing  n=20 min=21 median=44 p95=109 max=461 (ms)
   - Ảnh giám sát, tối ưu và chi phí `04a, 04b, 05, 06` (`81a3917`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/81a3917
   - Output `alarms.txt`, `cost-optimization.txt`, `week3-logs.txt` (`ae27bbb`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/ae27bbb
   - Ảnh và output dọn dẹp `07`, `08`, `09` (`1d2e2a0`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/1d2e2a0
+  - Ảnh bổ sung cho báo cáo cuối kì `10` – `15` (`6540a64`): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commit/6540a64
   - Worklog Tuần 4 (lịch sử commit của file): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commits/main/docs/week4-worklog.md
   - README (lịch sử commit của file): https://github.com/phuongthuy300506-design/aws-webhook-ingestion/commits/main/README.md
 - **Lịch sử toàn bộ commit trên nhánh `main`:**
@@ -290,6 +291,14 @@ Thư mục: https://github.com/phuongthuy300506-design/aws-webhook-ingestion/tre
 | **07** | `07-cleanup.png` | Xóa tài nguyên |
 | **08** | `08-get-resources-empty.png`, `get-resources-empty.txt` | `get-resources` sau khi xóa |
 | **09** | `09-final-cost-after-cleanup.png` | Chi phí sau khi dọn dẹp |
+| **10** | `10-secret-tags.png` | Tag `Project`, `Owner` của secret (hình 4.4 trong báo cáo Word) |
+| **11** | `11-sqs-redrive.png` | Cấu hình redrive, `maxReceiveCount = 3` (hình 4.6) |
+| **12** | `12-s3-block-public-access.png` | S3 bật Block Public Access (hình 4.7) |
+| **13** | `13-latency-output.png` | Kết quả đo độ trễ (hình 6.4) |
+| **14** | `14-dlq-alarm-history.png` | Lịch sử alarm DLQ (hình 6.8) |
+| **15** | `15-resources-before-cleanup.png` | Tài nguyên theo tag trước khi dọn dẹp (hình 7.2) |
+
+*(Ảnh 10 – 15 là ảnh đã cắt, trích từ báo cáo cuối kì bản Word.)*
 
 ---
 
