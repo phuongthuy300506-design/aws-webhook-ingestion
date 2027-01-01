@@ -37,7 +37,7 @@ aws-webhook-ingestion/
 │   ├── w1/                    # Ảnh chụp minh chứng Tuần 1 (01..06)
 │   ├── w2/                    # Ảnh chụp minh chứng Tuần 2 (01..08)
 │   ├── w3/                    # Ảnh chụp minh chứng Tuần 3 (01..08)
-│   └── w4/                    # Ảnh và output Tuần 4 (01..09, .txt)
+│   └── w4/                    # Ảnh và output Tuần 4 (01..15, .txt)
 ├── iac/                       # CloudFormation template (LabRole) & CloudWatch Dashboard JSON
 │   ├── cloudwatch-dashboard.json
 │   └── template.yaml
