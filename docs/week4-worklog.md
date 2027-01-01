@@ -4,6 +4,7 @@
 - **Môn học:** Cloud Computing (Đợt 2 – HK1 2026-2027)
 - **GVHD:** Huỳnh Xuân Phụng
 - **Video demo (9 phút 21 giây):** https://drive.google.com/drive/folders/1pB_HYkf9x-QacONQZv7RXADVciyaUEed?usp=sharing
+- **Báo cáo cuối kì (Word, cùng thư mục Drive):** [`Bao_cao_AWS_Webhook_Ingestion_cuoi_ki.docx`](https://drive.google.com/drive/folders/1pB_HYkf9x-QacONQZv7RXADVciyaUEed?usp=sharing)
 - **Nhóm thực hiện:** `24110276` (Trưởng nhóm) – `24110058`
 - **AWS Account ID:** `3210-2832-3624` | **Region:** `us-east-1`
 
@@ -72,7 +73,7 @@
 | 28/12 | Triển khai lại hệ thống bằng CloudFormation (`w3test-webhook-stack`), kiểm tra `CREATE_COMPLETE` rồi xóa stack | 1.0 | CloudFormation, S3, CloudShell | `evidence/w4/03-iac-redeploy.jpg` (`5fc089d`), `describe-stacks.txt` (`821e601`) | Không |
 | 29/12 | Cập nhật sơ đồ kiến trúc v2: `X-Replay-Token`, throttling, chống trùng, Dashboard, Alarms, IaC | 2.0 | draw.io (AWS Icons) | `diagrams/architecture-v2.drawio`, `diagrams/architecture-v2.png` (`abb1f0c`) | Sơ đồ v1 vẽ Replay đọc từ DLQ, không đúng với code → v2 sửa thành Replay đọc DynamoDB rồi gửi message mới vào SQS |
 | 01/01 | Demo phần webhook thật, kiểm thử, giám sát và chi phí | 2.0 | CloudShell, SQS, DynamoDB, CloudWatch, GitHub Webhook | [Video demo](https://drive.google.com/drive/folders/1pB_HYkf9x-QacONQZv7RXADVciyaUEed?usp=sharing) (từ 4:15) | Không |
-| 01/01 | Hoàn thiện và commit báo cáo cuối kì | 2.0 | GitHub | `docs/week4-report-portal.md` | Không |
+| 01/01 | Hoàn thiện và commit báo cáo cuối kì | 2.0 | GitHub, Google Drive | [`Bao_cao_AWS_Webhook_Ingestion_cuoi_ki.docx`](https://drive.google.com/drive/folders/1pB_HYkf9x-QacONQZv7RXADVciyaUEed?usp=sharing), `docs/week4-report-portal.md` | Không |
 | **Total** | | **10.1** | | | |
 
 ---
